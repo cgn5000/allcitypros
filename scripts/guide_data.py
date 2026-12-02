@@ -148,7 +148,8 @@ def local_note(key, city, state_abbr):
     if key == "mortgage":
         return f"Property taxes, insurance costs and closing costs vary across {st} and even between counties around {city}. Ask each lender to estimate escrow for the specific property and compare written Loan Estimates side by side."
     if key == "digital_marketing":
-        return f"For a {city} business, local visibility (Google Business Profile, local citations and reviews) often matters more than national SEO. Ask any agency to show results for businesses in {city}-sized markets and to explain exactly what they will do each month."
+        article = "an" if city[:1].lower() in "aeiou" else "a"
+        return f"For {article} {city} business, local visibility (Google Business Profile, local citations and reviews) often matters more than national SEO. Ask any agency to show results for businesses in {city}-sized markets and to explain exactly what they will do each month."
     if key == "it_services":
         return f"Ask whether a provider can offer on-site support in the {city} area when remote fixes are not enough, and how quickly they respond. Compare their backup, security and recovery practices, not just the monthly price."
     if key == "tutoring":
