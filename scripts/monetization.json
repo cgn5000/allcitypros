@@ -1,5 +1,76 @@
 {
-  "_readme": "Fill in to turn on monetization. Nothing renders until a category has a url. formspree_id is reserved for a future lead form.",
+  "_readme": "Affiliate CTAs render only for categories with a url. Keys are the service ids in scripts/guide_data.py (underscores), which generate_guides.py looks up. Angi links are CJ (Commission Junction) for property PID 101948262. Do not add parameters. Non-home services are omitted on purpose: legal, mortgage, accounting, tutoring, personal_training, it_services, digital_marketing, solar_energy, auto_repair, pet_services. There is no home-builder or custom-homes category. formspree_id is reserved for a future lead form.",
   "formspree_id": "",
-  "cta": {}
+  "cta": {
+    "hvac": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17142830"
+    },
+    "plumbing": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141194"
+    },
+    "electrical": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17142831"
+    },
+    "roofing": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17142826"
+    },
+    "general_contracting": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17142833"
+    },
+    "handyman": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141193"
+    },
+    "landscaping": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141197"
+    },
+    "painting": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141197"
+    },
+    "flooring": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141197"
+    },
+    "pest_control": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141197"
+    },
+    "residential_cleaning": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141197"
+    },
+    "moving": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141197"
+    },
+    "pool_spa": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141197"
+    },
+    "home_security": {
+      "label": "Get free quotes",
+      "partner": "Angi",
+      "url": "https://www.anrdoezrs.net/click-101948262-17141197"
+    }
+  }
 }
