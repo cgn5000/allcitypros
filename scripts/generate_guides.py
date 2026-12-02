@@ -7,6 +7,7 @@ Outputs
   guides/<service>.html          (24 category hubs, one per service)
   guides/index.html              (all guides)
   <city>/index.html              (city hub; the old listings page is kept as <city>/listings.html, noindex)
+  llms.txt                       (plain-text site guide built from these same routes)
   sitemap.xml                    (sitemap index; child files written by scripts/build_sitemap.py)
 
 Monetization hooks are config-driven and render nothing until configured:
@@ -23,7 +24,22 @@ import local_render as LR  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = "https://allcitypros.com"
 TODAY = os.environ.get("GUIDE_DATE", "2026-11-15")
-MONTH_YEAR = datetime.date.fromisoformat(TODAY).strftime("%B %Y")
+_REVIEWED = datetime.date.fromisoformat(TODAY)
+MONTH_YEAR = _REVIEWED.strftime("%B %Y")
+# "November 15, 2026". Must match the "checked …" lines local_render.py prints.
+REVIEWED_LONG = f"{_REVIEWED.strftime('%B')} {_REVIEWED.day}, {_REVIEWED.year}"
+if REVIEWED_LONG != LR.CHECKED:
+    raise SystemExit(
+        f"GUIDE_DATE {TODAY} ({REVIEWED_LONG}) does not match local_render.CHECKED ({LR.CHECKED}). "
+        "The visible review date and dateModified have to be the same day."
+    )
+ORG_ID = DOMAIN + "/#organization"
+ORG_DESC = (
+    "AllCityPros publishes independent guides to help you compare providers. "
+    "We do not endorse or rate specific businesses."
+)
+# First publication date already used on the cited local-data pages.
+CORE_PUBLISHED = "2026-10-17"
 
 # Largest metros, used only to pick a short "popular cities" link list (WAVE1_N).
 # This does not gate the sitemap or which pages are indexable. City x service guides
@@ -91,7 +107,7 @@ HEAD = """<!DOCTYPE html>
   <nav class="header-nav">
     <a href="/">Cities</a>
     <a href="/guides">Guides</a>
-    <a href="/#list-business">List Your Business</a>
+    <a href="/#list-business">About</a>
   </nav>
 </header>
 """
@@ -109,8 +125,101 @@ def crumbs_ld(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": DOMAIN + u} for i, (n, u) in enumerate(items)]}
 
+def a_an(word):
+    return "an" if word[:1].lower() in "aeiou" else "a"
+
+def organization_node():
+    """Facts already printed on the site: name, URL, email, and the about-page description.
+
+    No logo (the site has no logo file) and no sameAs (no social profiles are linked).
+    """
+    return {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "@id": ORG_ID,
+        "name": "AllCityPros",
+        "url": DOMAIN + "/",
+        "description": ORG_DESC,
+        "email": "hello@allcitypros.com",
+    }
+
+def publisher_node():
+    return {"@type": "Organization", "name": "AllCityPros", "url": DOMAIN + "/"}
+
+def web_page_node(name, url, description):
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": name,
+        "url": url,
+        "description": description,
+        "dateModified": TODAY,
+        "inLanguage": "en-US",
+        "isPartOf": {"@type": "WebSite", "name": "AllCityPros", "url": DOMAIN + "/"},
+        "publisher": {"@id": ORG_ID},
+    }
+
+def article_node(headline, description, url, date_published=None):
+    published = date_published or TODAY
+    if published > TODAY:
+        raise SystemExit(f"datePublished {published} is after dateModified {TODAY} for {url}")
+    return {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": headline,
+        "description": description,
+        "datePublished": published,
+        "dateModified": TODAY,
+        "inLanguage": "en-US",
+        "mainEntityOfPage": url,
+        "author": publisher_node(),
+        "publisher": publisher_node(),
+    }
+
+def faq_node(pairs):
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for q, a in pairs
+        ],
+    }
+
+def item_list_node(name, entries):
+    """entries is a list of (name, absolute url), in the same order as the visible links."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": name,
+        "numberOfItems": len(entries),
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "url": u}
+            for i, (n, u) in enumerate(entries)
+        ],
+    }
+
+def faq_html(pairs):
+    return "".join(
+        f'<details class="faq-item"><summary class="faq-q">{esc(q)}</summary>'
+        f'<div class="faq-a">{esc(a)}</div></details>'
+        for q, a in pairs
+    )
+
+def cost_answer(rows):
+    """One direct answer using the same range strings the cost table renders."""
+    parts = "; ".join(f"{name} {rng}" for name, rng in list(rows)[:2])
+    return (
+        f"National planning ranges on this page: {parts}. "
+        f"These are ballparks, not quotes, and local prices vary. Last reviewed {REVIEWED_LONG}."
+    )
+
 def ld_block(*objs):
-    return "\n".join('  <script type="application/ld+json">' + json.dumps(o, ensure_ascii=False) + "</script>" for o in objs)
+    nodes = (organization_node(),) + objs
+    return "\n".join(
+        '  <script type="application/ld+json">' + json.dumps(o, ensure_ascii=False) + "</script>"
+        for o in nodes
+    )
 
 def breadcrumb_html(items):
     out = []
@@ -146,10 +255,9 @@ def guide_page(city, cat):
             f"That shapes what {lc(label)} work looks like locally and when it is best to schedule it.")
     faq = [(q.format(**fmt), a.format(**fmt)) for q, a in d["faq"]]
     ld = ld_block(
-        {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "dateModified": TODAY,
-         "datePublished": TODAY, "mainEntityOfPage": url, "author": {"@type": "Organization", "name": "AllCityPros"},
-         "publisher": {"@type": "Organization", "name": "AllCityPros", "url": DOMAIN}},
-        crumbs_ld([("Home", "/"), ("Guides", "/guides"), (label, f"/guides/{slug(cat)}"), (f"{name}, {st}", gpath(city, cat))]))
+        article_node(title, desc, url),
+        crumbs_ld([("Home", "/"), ("Guides", "/guides"), (label, f"/guides/{slug(cat)}"), (f"{name}, {st}", gpath(city, cat))]),
+        faq_node(faq))
     rows = "".join(f"<tr><td>{esc(a)}</td><td>{esc(b)}</td></tr>" for a, b in d["cost"])
     steps = "".join(f"<li>{esc(s.format(**fmt))}</li>" for s in d["steps"])
     qs = "".join(f"<li>{esc(s.format(**fmt))}</li>" for s in d["questions"])
@@ -163,10 +271,11 @@ def guide_page(city, cat):
     nearby = "".join(f'<a class="rel-link" href="{gpath(c, cat)}">{esc(label)} in {esc(CITIES[c][0])}, {CITIES[c][1]}</a>' for c in same_state)
     crumbs = [("Home", "/"), ("Guides", "/guides"), (label, f"/guides/{slug(cat)}"), (f"{name}, {st}", gpath(city, cat))]
     body = f"""{breadcrumb_html(crumbs)}
-<section class="page-hero"><h1>{CAT_EMOJI[cat]} {esc(label)} in {esc(name)}, {st}</h1><p>Costs, how to hire and what to ask &middot; Updated {MONTH_YEAR}</p></section>
+<section class="page-hero"><h1>{CAT_EMOJI[cat]} {esc(label)} in {esc(name)}, {st}</h1><p>Costs, how to hire and what to ask &middot; Last reviewed {REVIEWED_LONG}</p></section>
 <main class="g-wrap">
 <article class="g-article">
-<p class="g-lead">{esc(d['intro'].format(**fmt))}</p>
+<p class="g-lead">{esc(cost_answer(d['cost']))}</p>
+<p>{esc(d['intro'].format(**fmt))}</p>
 <p>{esc(snap)}</p>
 <p class="g-small">For the full {esc(lc(label))} guide &mdash; cost drivers, how prices vary by region, licensing and the complete FAQ &mdash; see <a href="/guides/{slug(cat)}">our {esc(lc(label))} guide</a>.</p>
 {f'<h2>What to know in {esc(name)}</h2><p>{esc(note)}</p>' if note else ''}
@@ -212,18 +321,18 @@ def core_page(city, cat):
     e = LR.lic(st, cat) or {}
     is_legal = cat == "legal"
     title = (f"{what} in {name}, {st}: {'Bar License Check' if is_legal else 'License Check, Permits'} & Local Market Data")
-    lic_bit = (f"how to check a {state} {'bar' if is_legal else 'contractor'} license" +
+    lic_bit = (f"how to check {a_an(state)} {state} {'bar' if is_legal else 'contractor'} license" +
                (f" ({e['agency']})" if e.get("level") == "state" and e.get("agency") and len(e["agency"]) < 60 else ""))
     desc = (f"{what} in {name}, {state}: {lic_bit}, "
             f"{'' if is_legal else 'the local permit office, '}how many firms operate locally and what workers earn. "
             f"Sources cited, checked {MONTH_YEAR}.")
     url = f"{DOMAIN}{gpath(city, cat)}"
     crumbs = [("Home", "/"), ("Guides", "/guides"), (label, f"/guides/{slug(cat)}"), (f"{name}, {st}", gpath(city, cat))]
+    faqs = core_faqs(city, cat, name, state, label, is_legal)
     ld = ld_block(
-        {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "dateModified": TODAY,
-         "datePublished": "2026-10-17", "mainEntityOfPage": url, "author": {"@type": "Organization", "name": "AllCityPros"},
-         "publisher": {"@type": "Organization", "name": "AllCityPros", "url": DOMAIN}},
-        crumbs_ld(crumbs))
+        article_node(title, desc, url, CORE_PUBLISHED),
+        crumbs_ld(crumbs),
+        faq_node(faqs))
 
     # Local, data-driven checklist. Each item depends on what the data says for this city.
     checks = []
@@ -268,10 +377,11 @@ def core_page(city, cat):
                        f'{esc(CITIES[pc][0])}</a> page. The permit office is specific to {esc(name)}.</p>')
     lic_heading = (f"Checking a lawyer's license in {state}" if is_legal else f"{label} licensing in {state}")
     body = f"""{breadcrumb_html(crumbs)}
-<section class="page-hero"><h1>{CAT_EMOJI[cat]} {esc(what)} in {esc(name)}, {st}</h1><p>License checks, {'' if is_legal else 'permits, '}local firms and pay &middot; Sources checked {MONTH_YEAR}</p></section>
+<section class="page-hero"><h1>{CAT_EMOJI[cat]} {esc(what)} in {esc(name)}, {st}</h1><p>License checks, {'' if is_legal else 'permits, '}local firms and pay &middot; Last reviewed {REVIEWED_LONG}</p></section>
 <main class="g-wrap">
 <article class="g-article">
-<p class="g-lead">Hiring {'a lawyer' if is_legal else 'for ' + esc(lc(label)) + ' work'} in {esc(name)}? Start with the facts that are specific to {esc(name)} and {esc(state)}: who licenses the work, how to check a license, {'' if is_legal else 'where permits come from, '}and what the local market looks like. Every figure below links to its official source.</p>
+<p class="g-lead">{esc(core_answer(city, cat, name, state, is_legal))}</p>
+<p>Hiring {'a lawyer' if is_legal else 'for ' + esc(lc(label)) + ' work'} in {esc(name)}? Start with the facts that are specific to {esc(name)} and {esc(state)}: who licenses the work, how to check a license, {'' if is_legal else 'where permits come from, '}and what the local market looks like. Every figure below links to its official source.</p>
 {shared_note}
 <h2>Before you hire in {esc(name)}: a checklist</h2><ol>{checklist}</ol>
 {LR.licensing_block(city, cat, state, lic_heading)}
@@ -280,6 +390,7 @@ def core_page(city, cat):
 {LR.climate_block(city, cat, name)}
 {f'<h2>Seasonal notes for {esc(state)}</h2><p>{esc(note)}</p>' if note else ''}
 {cta_html(cat, name)}
+<h2>Frequently asked questions</h2><div class="faq-list">{faq_html(faqs)}</div>
 <h2>Other trades in {esc(name)}</h2><div class="rel-grid">{core_links}</div>
 <h2>More {esc(name)} guides</h2><div class="rel-grid">{more}</div>
 <h2>{esc(what)} in other cities</h2><div class="rel-grid">{nearby}</div>
@@ -351,14 +462,11 @@ def category_hub(cat):
     desc = (f"What {lc(label)} work actually costs, {region_bit}how to compare "
             f"{d['noun']}s, licence checks, red flags and FAQs. Updated {MONTH_YEAR}.")
     faq = [(generic(q), generic(a)) for q, a in d["faq"]]
+    answer = cost_answer(d["cost"])
     ld = ld_block(
-        {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
-         "dateModified": TODAY, "datePublished": TODAY, "mainEntityOfPage": url,
-         "author": {"@type": "Organization", "name": "AllCityPros"},
-         "publisher": {"@type": "Organization", "name": "AllCityPros", "url": DOMAIN}},
+        article_node(title, desc, url),
         crumbs_ld([("Home", "/"), ("Guides", "/guides"), (label, f"/guides/{slug(cat)}")]),
-        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
+        faq_node(faq))
 
     rows = "".join(f"<tr><td>{esc(a)}</td><td>{esc(b)}</td></tr>" for a, b in d["cost"])
     steps = "".join(f"<li>{esc(generic(x))}</li>" for x in d["steps"])
@@ -406,10 +514,11 @@ def category_hub(cat):
         lic_table = LR.state_license_table(cat, STATE_NAMES, by_state)
     crumbs = [("Home", "/"), ("Guides", "/guides"), (label, "")]
     return HEAD.format(title=esc(title), desc=esc(desc), canon=url, ld=ld, robots="") + f"""{breadcrumb_html(crumbs)}
-<section class="page-hero"><h1>{CAT_EMOJI[cat]} {esc(label)}: Costs &amp; How to Hire</h1><p>What the work costs, how to compare quotes and what to ask &middot; Updated {MONTH_YEAR}</p></section>
+<section class="page-hero"><h1>{CAT_EMOJI[cat]} {esc(label)}: Costs &amp; How to Hire</h1><p>What the work costs, how to compare quotes and what to ask &middot; Last reviewed {REVIEWED_LONG}</p></section>
 <main class="g-wrap">
 <article class="g-article">
-<p class="g-lead">{esc(generic(d['intro']))}</p>
+<p class="g-lead">{esc(answer)}</p>
+<p>{esc(generic(d['intro']))}</p>
 <h2>Typical {esc(lc(label))} costs</h2>
 <p class="g-small">National ballpark ranges for planning only &mdash; not quotes. What you pay depends on scope, materials, access and your local market, so always compare written estimates.</p>
 <table class="g-table"><thead><tr><th>Service</th><th>Typical range</th></tr></thead><tbody>{rows}</tbody></table>
@@ -434,14 +543,22 @@ def category_hub(cat):
 def guides_index():
     url = f"{DOMAIN}/guides"
     title = "Local Service Guides: Costs, Hiring Tips & Red Flags | AllCityPros"
-    desc = "Independent guides to hiring home-service and professional providers in 150+ U.S. cities: typical costs, questions to ask, licensing checks and red flags."
-    ld = ld_block(crumbs_ld([("Home", "/"), ("Guides", "/guides")]))
+    desc = f"Independent guides to hiring home-service and professional providers in {len(CITIES)} U.S. cities: typical costs, questions to ask, licensing checks and red flags."
+    entries = [(d["label"], f"{DOMAIN}/guides/{slug(c)}") for c, d in CATS.items()]
+    ld = ld_block(
+        web_page_node(title, url, desc),
+        crumbs_ld([("Home", "/"), ("Guides", "/guides")]),
+        item_list_node("AllCityPros service guides", entries),
+    )
     cards = "".join(f'<a class="rel-link" href="/guides/{slug(c)}"><span class="rel-emoji">{CAT_EMOJI[c]}</span> {esc(d["label"])} guides</a>' for c, d in CATS.items())
     top = [c for c in WAVE1 if c in CITIES][:WAVE1_N]
     city_cards = "".join(f'<a class="rel-link" href="/{c}">{esc(CITIES[c][0])}, {CITIES[c][1]}</a>' for c in top)
+    lead = (f"These {len(CATS)} guides cover typical costs, questions to ask, licensing checks and red flags "
+            f"for homeowners and small businesses in {len(CITIES)} U.S. cities. They do not rank businesses. "
+            f"Last reviewed {REVIEWED_LONG}.")
     return HEAD.format(title=esc(title), desc=esc(desc), canon=url, ld=ld, robots="") + f"""{breadcrumb_html([("Home", "/"), ("Guides", "")])}
-<section class="page-hero"><h1>Local Service Guides</h1><p>What it costs, how to hire well and what to watch out for &mdash; in {len(CITIES)} U.S. cities.</p></section>
-<main class="g-wrap"><article class="g-article"><h2>Browse by service</h2><div class="rel-grid">{cards}</div>
+<section class="page-hero"><h1>Local Service Guides</h1><p>What it costs, how to hire well and what to watch out for &mdash; in {len(CITIES)} U.S. cities. Last reviewed {REVIEWED_LONG}.</p></section>
+<main class="g-wrap"><article class="g-article"><p class="g-lead">{esc(lead)}</p><h2>Browse by service</h2><div class="rel-grid">{cards}</div>
 <h2>Popular cities</h2><div class="rel-grid">{city_cards}</div>
 <p class="g-disclaimer">AllCityPros is an independent information resource and does not endorse or rate specific businesses.</p></article></main>""" + FOOT
 
@@ -450,7 +567,17 @@ def city_hub(city):
     url = f"{DOMAIN}/{city}"
     title = f"{name}, {st} Local Service Guides: Costs & Hiring Tips | AllCityPros"
     desc = f"Hiring in {name}, {st}: who licenses each trade in {STATE_NAMES[st]}, official license lookups, the permit office, local business counts and climate data, plus cost guides for 24 services."
-    ld = ld_block(crumbs_ld([("Home", "/"), (f"{name}, {st}", f"/{city}")]))
+    entries = [(d["label"], f"{DOMAIN}/guides/{slug(c)}") for c, d in CATS.items()]
+    ld = ld_block(
+        web_page_node(title, url, desc),
+        crumbs_ld([("Home", "/"), (f"{name}, {st}", f"/{city}")]),
+        item_list_node(f"{name}, {st} service guides", entries),
+    )
+    hub_lead = (
+        f"In {name}, {st}, start with who licenses each trade in {STATE_NAMES[st]}, the permit office, "
+        f"and the cited Census and wage figures on this page. These guides do not rank or endorse local businesses. "
+        f"Last reviewed {REVIEWED_LONG}."
+    )
     # Point the city hub at the indexable service guides. It used to link only the city x service
     # leaves, which are now noindexed -- that left every city hub a dead end passing no signal to
     # the pages meant to rank. The local page is still offered, as a secondary "local notes" link.
@@ -464,8 +591,8 @@ def city_hub(city):
                    f'Your contractor should normally pull the permit and schedule inspections.</p>'
                    f'<p class="g-src">Official permit office page, checked {LR.CHECKED}.</p>') if p.get("url") else ""
     return HEAD.format(title=esc(title), desc=esc(desc), canon=url, ld=ld, robots="") + f"""{breadcrumb_html([("Home", "/"), ("Guides", "/guides"), (f"{name}, {st}", "")])}
-<section class="page-hero"><h1>{esc(name)}, {st} Local Service Guides</h1><p>Costs, hiring checklists and red flags for {len(CATS)} services &middot; Updated {MONTH_YEAR}</p></section>
-<main class="g-wrap"><article class="g-article"><h2>Choose a service</h2><div class="rel-grid">{cards}</div>
+<section class="page-hero"><h1>{esc(name)}, {st} Local Service Guides</h1><p>Costs, hiring checklists and red flags for {len(CATS)} services &middot; Last reviewed {REVIEWED_LONG}</p></section>
+<main class="g-wrap"><article class="g-article"><p class="g-lead">{esc(hub_lead)}</p><h2>Choose a service</h2><div class="rel-grid">{cards}</div>
 <p>These guides explain what typical projects cost, how to compare providers and how to check licensing in {esc(STATE_NAMES[st])}.</p>
 {LR.city_license_table(city, STATE_NAMES[st])}
 {permit_html}
@@ -480,7 +607,13 @@ def homepage():
     url = DOMAIN + "/"
     title = "AllCityPros: Local Service Guides for Homeowners & Small Businesses"
     desc = f"Costs, hiring checklists and red flags for 24 home and professional services in {len(CITIES)} U.S. cities. Independent, plain-English guides."
-    ld = ld_block({"@context": "https://schema.org", "@type": "WebSite", "name": "AllCityPros", "url": DOMAIN})
+    faqs = home_faqs()
+    ld = ld_block(
+        web_page_node(title, url, desc),
+        {"@context": "https://schema.org", "@type": "WebSite", "name": "AllCityPros", "url": DOMAIN + "/",
+         "description": desc, "publisher": {"@id": ORG_ID}},
+        faq_node(faqs),
+    )
     top = [c for c in WAVE1 if c in CITIES][:12]
     cats = "".join(f'<a class="rel-link" href="/guides/{slug(c)}"><span class="rel-emoji">{CAT_EMOJI[c]}</span> {esc(d["label"])}</a>' for c, d in CATS.items())
     pop = "".join(f'<a class="rel-link" href="{gpath(c, k)}">{CAT_EMOJI[k]} {esc(CATS[k]["label"])} in {esc(CITIES[c][0])}</a>'
@@ -491,7 +624,7 @@ def homepage():
 <section class="hero"><div class="hero-content">
   <div class="hero-badge">Independent local service guides</div>
   <h1>Hire Local Pros <em>With Confidence</em></h1>
-  <p>Typical costs, questions to ask and red flags to watch for &mdash; for 24 services in {len(CITIES)} U.S. cities.</p>
+  <p>Typical costs, questions to ask and red flags to watch for &mdash; for {len(CATS)} services in {len(CITIES)} U.S. cities. AllCityPros does not rank or endorse businesses. Last reviewed {REVIEWED_LONG}.</p>
   <div class="hero-search"><input type="text" id="city-search" placeholder="Search your city…" oninput="filterCities(this.value)" autocomplete="off"><button type="button" onclick="filterCities(document.getElementById('city-search').value)">Search</button></div>
 </div></section>
 <main>
@@ -501,7 +634,8 @@ def homepage():
   <div class="city-grid" id="city-grid">{cards}</div>
   <p id="no-results" style="display:none;text-align:center;color:var(--gray-400);margin-top:20px;">No matching city. Try another name.</p>
 </div>
-<div class="section" id="list-business"><h2 class="section-title">About AllCityPros</h2><p style="color:var(--gray-600);line-height:1.7;">AllCityPros publishes independent guides to help you compare providers. We do not endorse or rate specific businesses. Questions or corrections? <a href="mailto:hello@allcitypros.com?subject=Guide%20feedback">Email us</a>.</p></div>
+<div class="section" id="faq"><h2 class="section-title">Common questions</h2><div class="g-article"><div class="faq-list">{faq_html(faqs)}</div></div></div>
+<div class="section" id="list-business"><h2 class="section-title">About AllCityPros</h2><p style="color:var(--gray-600);line-height:1.7;">{esc(ORG_DESC)} Questions or corrections? <a href="mailto:hello@allcitypros.com?subject=Guide%20feedback">Email hello@allcitypros.com</a>.</p></div>
 </main>
 <script>
 function filterCities(q) {{
@@ -514,6 +648,172 @@ function filterCities(q) {{
   document.getElementById('no-results').style.display = visible === 0 ? 'block' : 'none';
 }}
 </script>""" + FOOT)
+
+def home_faqs():
+    return [
+        (
+            "What is AllCityPros?",
+            f"AllCityPros publishes independent, plain-English guides to typical costs, hiring checklists and red flags for {len(CATS)} home and professional services in {len(CITIES)} U.S. cities. We do not endorse or rate specific businesses.",
+        ),
+        (
+            "Does AllCityPros recommend specific companies?",
+            "No. AllCityPros does not endorse, rate or vouch for any specific business. Cost ranges are national ballparks and are not quotes. Always verify licences, insurance and references yourself.",
+        ),
+        (
+            "Where do the local numbers come from?",
+            "City pages for HVAC, plumbing, electrical, roofing, general contracting and lawyers cite the state licensing agency, the city's permit office, U.S. Census County Business Patterns 2023 firm counts, BLS Occupational Employment and Wage Statistics (May 2025) and, where shown, NOAA 1991-2020 climate normals. Each figure names its source and the date it was checked.",
+        ),
+        (
+            "When were the guides last reviewed?",
+            f"The guides and cited local figures on this site were last reviewed on {REVIEWED_LONG}. Licensing rules change; confirm requirements with the licensing agency before you sign a contract.",
+        ),
+        (
+            "How do I send a correction?",
+            "Email hello@allcitypros.com with the page URL and what should change. That is the corrections contact. There is no on-site review form.",
+        ),
+    ]
+
+
+def core_answer(city, cat, name, state, is_legal):
+    label = CATS[cat]["label"]
+    e = LR.lic(CITIES[city][1], cat) or {}
+    if e.get("level") == "state" and e.get("agency"):
+        rule = f"{e['agency']} is the state licensing body named on this page."
+    else:
+        rule = f"{state} has no statewide license for this work; cities and counties set the rules."
+    naics = LR.SERVICE_NAICS.get(cat)
+    counted = LR.CBP.get(city, {}).get(naics) if naics else None
+    census = ""
+    if counted:
+        census = (
+            f" Census County Business Patterns counted {LR.n(counted['est'])} employer business locations "
+            f"in {LR.county_label(city)} in {LR.CBP_YEAR}."
+        )
+    opener = f"Hiring a lawyer in {name}, {state}?" if is_legal else f"Hiring for {lc(label)} work in {name}, {state}?"
+    return f"{opener} {rule}{census} Every figure below names its official source. Last reviewed {REVIEWED_LONG}."
+
+
+def core_faqs(city, cat, name, state, label, is_legal):
+    e = LR.lic(CITIES[city][1], cat) or {}
+    trade = "lawyers" if is_legal else lc(label)
+    if e.get("level") == "state" and e.get("agency"):
+        who = f"{e['agency']}. Rules change; confirm with the agency before you sign a contract."
+    else:
+        who = (
+            f"No statewide license in {state}; cities and counties set the rules. "
+            "Confirm the local requirement before you sign a contract."
+        )
+    faqs = [(f"Who licenses {trade} in {state}?", who)]
+    if e.get("lookup_url"):
+        faqs.append((
+            f"Where do I check {a_an(state)} {state} license?",
+            f"Use the official license lookup at {e['lookup_url']}.",
+        ))
+    permit = LR.PERMITS.get(city) or {}
+    if (not is_legal) and permit.get("issuer"):
+        faqs.append((
+            f"Who issues building permits in {name}?",
+            f"Residential building permits for {name} are issued by {permit['issuer']}.",
+        ))
+    faqs.append((
+        f"Does this page quote a price for {trade} in {name}?",
+        f"No. This page cites licensing, permits and local statistics. "
+        f"National planning ranges are on the {lc(label)} guide at {DOMAIN}/guides/{slug(cat)}.",
+    ))
+    return faqs
+
+
+def llms_txt():
+    """Plain-text site guide built from the same cities, services and indexable routes as the HTML."""
+    lines = [
+        "# AllCityPros",
+        "",
+        (
+            f"> Independent, plain-English guides to typical costs, hiring checklists, licensing checks and red flags "
+            f"for {len(CATS)} home and professional services in {len(CITIES)} U.S. cities. "
+            "AllCityPros does not endorse or rate specific businesses."
+        ),
+        "",
+        (
+            "AllCityPros ([allcitypros.com](https://allcitypros.com/)) publishes hiring guides for homeowners and small businesses. "
+            "It is not a ranking of recommended companies. "
+            "Questions and corrections: [hello@allcitypros.com](mailto:hello@allcitypros.com)."
+        ),
+        "",
+        "## How the information is sourced and updated",
+        "",
+        (
+            f"- National cost ranges on the service guides are editorial planning ranges stored with the guides, "
+            f"not live quotes and not prices from a feed. Last reviewed {REVIEWED_LONG}."
+        ),
+        (
+            "- Local pages for HVAC, plumbing, electrical, roofing, general contracting and lawyers cite the state "
+            "licensing body and official lookup, the city permit office, U.S. Census Bureau County Business Patterns 2023 "
+            "(employer establishments), BLS Occupational Employment and Wage Statistics May 2025, and NOAA NCEI "
+            "U.S. Climate Normals 1991-2020 where a climate section is shown. Each figure on the page names its source "
+            "and the date checked."
+        ),
+        f"- Visible review date on generated pages: Last reviewed {REVIEWED_LONG} (dateModified {TODAY}).",
+        "- Pages are static HTML regenerated from the repository. There is no live price feed.",
+        (
+            "- Older sample directory pages under each city (for example /akron/akron_hvac_1) are illustrative, "
+            "not verified, and are noindex. Do not treat them as recommendations."
+        ),
+        "",
+        "## Key pages",
+        "",
+        "- [Home](https://allcitypros.com/): city and service index, with a visible FAQ.",
+        f"- [All guides](https://allcitypros.com/guides): the {len(CATS)} service guides.",
+        "- [Privacy policy](https://allcitypros.com/privacy-policy): what the site collects. Corrections go by email; there is no on-site form.",
+        "- [Terms of service](https://allcitypros.com/terms-of-service): site terms, including the affiliate disclosure.",
+        "- [Sitemap index](https://allcitypros.com/sitemap.xml): index of four child sitemaps (pages, service guides, city hubs, indexable city-service pages).",
+        "",
+        "## Service guides",
+        "",
+    ]
+    for cat, d in CATS.items():
+        span = "; ".join(f"{name} {rng}" for name, rng in d["cost"][:2])
+        lines.append(
+            f"- [{d['label']}]({DOMAIN}/guides/{slug(cat)}): National planning ranges include {span}. "
+            f"Not quotes. Last reviewed {REVIEWED_LONG}."
+        )
+    lines += [
+        "",
+        "## City hubs",
+        "",
+        (
+            f"One hub per city ({len(CITIES)} cities). Each hub links the service guides and, where the data exists, "
+            "the state licensing table, permit office, Census firm counts and climate line."
+        ),
+        "",
+    ]
+    for city, (name, st) in sorted(CITIES.items(), key=lambda item: item[1][0]):
+        lines.append(f"- [{name}, {st}]({DOMAIN}/{city}): local service guide hub.")
+    lines += [
+        "",
+        "## Indexable local-data pages",
+        "",
+        (
+            "City x service pages with cited licensing and Census data are indexable only for HVAC, plumbing, "
+            "electrical, roofing, general contracting and lawyers, and only for the largest city in a county when "
+            "several cities share a county. Other city x service pages stay on the site as noindex near-duplicates "
+            "of the service guide."
+        ),
+        "",
+    ]
+    count = 0
+    for city, (name, st) in sorted(CITIES.items(), key=lambda item: (item[1][1], item[1][0])):
+        for cat in CATS:
+            if not LR.is_indexable(city, cat):
+                continue
+            label = CORE_TITLE.get(cat, CATS[cat]["label"])
+            lines.append(
+                f"- [{label} in {name}, {st}]({DOMAIN}{gpath(city, cat)}): license check, permits and cited local market data."
+            )
+            count += 1
+    lines += ["", f"Indexable local-data pages listed above: {count}.", ""]
+    return "\n".join(lines)
+
 
 def write(path, content):
     full = os.path.join(ROOT, path)
@@ -529,6 +829,7 @@ def main():
         write(f"guides/{slug(cat)}.html", category_hub(cat))
     write("guides/index.html", guides_index())
     write("index.html", homepage())
+    write("llms.txt", llms_txt())
     for city in CITIES:
         idx = os.path.join(ROOT, city, "index.html"); lst = os.path.join(ROOT, city, "listings.html")
         if os.path.exists(idx) and not os.path.exists(lst):
