@@ -1,0 +1,216 @@
+<!-- Target: guides/ftc-cooling-off-rule-door-to-door-sales.html (served at /guides/ftc-cooling-off-rule-door-to-door-sales). Built from the repo's guides/hvac.html template. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script>
+    (function () {
+      var h = location.hostname;
+      if (h !== "allcitypros.com" && h !== "www.allcitypros.com") return;
+      var id = "G-4VYWLM1N6T";
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      window.gtag = gtag;
+      gtag("js", new Date());
+      gtag("config", id);
+    })();
+  </script>
+  <!-- acp-outbound-clicks -->
+  <script>
+    (function () {
+      var AMAZON = ["amazon.com", "amzn.to"];
+      var AFFILIATE = [
+        "angi.com", "homeadvisor.com", "thumbtack.com",
+        "awin.com", "awin1.com",
+        "cj.com", "anrdoezrs.net", "dpbolvw.net", "jdoqocy.com", "kqzyfj.com", "tkqlhce.com", "qksrv.net", "emjcd.com",
+        "impact.com", "impactradius.com", "sjv.io", "pxf.io",
+        "shareasale.com", "shareasale-analytics.com", "shrsl.com",
+        "partnerize.com", "prf.hn"
+      ];
+
+      function hostIs(host, root) {
+        if (!host) return false;
+        host = host.toLowerCase();
+        if (host === root) return true;
+        var suffix = "." + root;
+        return host.length > suffix.length && host.indexOf(suffix, host.length - suffix.length) === host.length - suffix.length;
+      }
+
+      function hostIn(host, roots) {
+        for (var i = 0; i < roots.length; i++) {
+          if (hostIs(host, roots[i])) return true;
+        }
+        return false;
+      }
+
+      function collapse(value) {
+        return (value || "").replace(/\s+/g, " ").trim();
+      }
+
+      function placementOf(node) {
+        while (node && node !== document) {
+          if (node.getAttribute) {
+            var value = collapse(node.getAttribute("data-placement"));
+            if (value) return value;
+          }
+          node = node.parentNode;
+        }
+        return "";
+      }
+
+      function markedAffiliate(node) {
+        while (node && node !== document) {
+          if (node.hasAttribute && node.hasAttribute("data-affiliate")) return true;
+          node = node.parentNode;
+        }
+        return false;
+      }
+
+      function relSponsored(anchor) {
+        var parts = (anchor.getAttribute("rel") || "").toLowerCase().split(/\s+/);
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i] === "sponsored") return true;
+        }
+        return false;
+      }
+
+      function linkDomain(url) {
+        if (url.protocol === "mailto:") {
+          var addr = url.pathname || "";
+          var at = addr.indexOf("@");
+          return at >= 0 ? addr.slice(at + 1).toLowerCase() : "";
+        }
+        return (url.hostname || "").toLowerCase();
+      }
+
+      function send(name, anchor, url) {
+        var params = {
+          link_url: url.href,
+          link_text: collapse(anchor.textContent),
+          page_path: location.pathname,
+          link_domain: linkDomain(url),
+          transport_type: "beacon"
+        };
+        var placement = placementOf(anchor);
+        if (placement) params.placement = placement;
+        if (typeof window.gtag !== "function") {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+        }
+        window.gtag("event", name, params);
+      }
+
+      function classify(anchor) {
+        var raw = anchor.getAttribute("href");
+        if (!raw) return null;
+        var url;
+        try {
+          url = new URL(raw, location.href);
+        } catch (err) {
+          return null;
+        }
+        var proto = url.protocol;
+        if (proto === "tel:" || proto === "mailto:") return {name: "contact_click", url: url};
+        if (proto !== "http:" && proto !== "https:") return null;
+        var host = (url.hostname || "").toLowerCase();
+        var here = (location.hostname || "").toLowerCase();
+        if (host === here || host === "allcitypros.com" || host === "www.allcitypros.com") return null;
+        if (hostIn(host, AMAZON)) return {name: "amazon_click", url: url};
+        if (relSponsored(anchor) || markedAffiliate(anchor) || hostIn(host, AFFILIATE)) {
+          return {name: "affiliate_click", url: url};
+        }
+        return null;
+      }
+
+      function onPointer(event) {
+        if (event.type === "auxclick") {
+          if (event.button !== 1) return;
+        } else if (event.button !== 0) {
+          return;
+        }
+        var node = event.target;
+        if (!node) return;
+        if (node.nodeType === 3) node = node.parentNode;
+        if (!node || !node.closest) return;
+        var anchor = node.closest("a");
+        if (!anchor) return;
+        var hit = classify(anchor);
+        if (!hit) return;
+        send(hit.name, anchor, hit.url);
+      }
+
+      document.addEventListener("click", onPointer);
+      document.addEventListener("auxclick", onPointer);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name='impact-site-verification' value='6b714473-0498-4933-83ec-09fb32acd5fa'>
+  <title>FTC Cooling-Off Rule: Canceling a Door-to-Door Home Sale | AllCityPros</title>
+  <meta name="description" content="How the FTC Cooling-Off Rule works for sales made at home: which sales it covers, the $25 threshold, the three-business-day cancellation period, and what sellers must provide.">
+  <link rel="canonical" href="https://allcitypros.com/guides/ftc-cooling-off-rule-door-to-door-sales">
+  <meta property="og:title" content="FTC Cooling-Off Rule: Canceling a Door-to-Door Home Sale | AllCityPros">
+  <meta property="og:description" content="How the FTC Cooling-Off Rule works for sales made at home: which sales it covers, the $25 threshold, the three-business-day cancellation period, and what sellers must provide.">
+  <meta property="og:type" content="article">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://allcitypros.com/#organization", "name": "AllCityPros", "url": "https://allcitypros.com/", "description": "AllCityPros publishes independent guides to help you compare providers. We do not endorse or rate specific businesses.", "email": "hello@allcitypros.com"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"FTC Cooling-Off Rule: Canceling a Door-to-Door Home Sale | AllCityPros","description":"How the FTC Cooling-Off Rule works for sales made at home: which sales it covers, the $25 threshold, the three-business-day cancellation period, and what sellers must provide.","datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en-US","mainEntityOfPage":"https://allcitypros.com/guides/ftc-cooling-off-rule-door-to-door-sales","author":{"@type":"Organization","name":"AllCityPros","url":"https://allcitypros.com/"},"publisher":{"@type":"Organization","name":"AllCityPros","url":"https://allcitypros.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://allcitypros.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://allcitypros.com/guides"},{"@type":"ListItem","position":3,"name":"FTC Cooling-Off Rule","item":"https://allcitypros.com/guides/ftc-cooling-off-rule-door-to-door-sales"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long do I have to cancel a door-to-door sale?","acceptedAnswer":{"@type":"Answer","text":"Under the FTC Cooling-Off Rule, the buyer may cancel before midnight of the third business day after the date of the transaction. Business days exclude Sundays and federal holidays."}},{"@type":"Question","name":"Does the Cooling-Off Rule apply to repairs I requested?","acceptedAnswer":{"@type":"Answer","text":"The rule excludes sales where the buyer initiated the contact and specifically asked the seller to visit to repair or maintain the buyer's personal property. Additional goods or services sold during that visit, beyond needed replacement parts, are not excluded."}},{"@type":"Question","name":"What is the minimum purchase price for the rule to apply?","acceptedAnswer":{"@type":"Answer","text":"The rule applies to purchases of $25 or more if the sale is made at the buyer's residence, or $130 or more if made at other locations away from the seller's place of business."}}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<header class="site-header">
+  <a href="/" class="logo">AllCity<span>Pros</span></a>
+  <button class="nav-toggle" aria-label="Toggle navigation" onclick="this.nextElementSibling.classList.toggle('open')"><span></span><span></span><span></span></button>
+  <nav class="header-nav">
+    <a href="/">Cities</a>
+    <a href="/guides">Guides</a>
+    <a href="/#list-business">About</a>
+  </nav>
+</header>
+<nav class="breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/guides">Guides</a><span class="sep">›</span><span>FTC Cooling-Off Rule</span></nav>
+<section class="page-hero"><h1>FTC Cooling-Off Rule: Canceling a Door-to-Door Home Sale</h1><p>Plain-language rules, checklists and what to ask &middot; Last reviewed December 16, 2026</p></section>
+<main class="g-wrap">
+<article class="g-article">
+<p class="g-lead">The FTC Cooling-Off Rule lets buyers cancel certain sales made at home before midnight of the third business day after the transaction. Here is what the rule covers and what sellers must provide. Last reviewed December 16, 2026.</p>
+<p>The Federal Trade Commission's Cooling-Off Rule gives buyers a right to cancel certain sales made at home or at certain other locations. The rule is in 16 CFR Part 429. It lets the buyer cancel before midnight of the third business day after the transaction, when the sale meets the rule's definition of a door-to-door sale. This guide explains what the rule covers, what it excludes, and what the seller must provide. It is general information, not legal advice.</p>
+<h2>What counts as a door-to-door sale</h2>
+<p>The rule defines a door-to-door sale as a sale, lease, or rental of consumer goods or services in which the seller or its representative personally solicits the sale, including sales in response to or following an invitation by the buyer, and the buyer's agreement or offer to purchase is made at a place other than the seller's place of business. Examples include sales at the buyer's residence, at temporary locations such as hotel rooms, convention centers, fairgrounds, and restaurants, and at the buyer's workplace.</p>
+<p>The purchase price must be $25 or more if the sale is made at the buyer's residence, or $130 or more if made at locations other than the buyer's residence.</p>
+<h2>Sales the rule does not cover</h2>
+<p>The rule lists transactions that are not door-to-door sales, including:</p>
+<ul><li>Sales made after prior negotiations during a visit by the buyer to a retail business with a fixed permanent location.</li><li>Transactions where the consumer has a right of rescission under the Consumer Credit Protection Act.</li><li>Sales where the buyer initiated the contact, the goods or services are needed to meet a bona fide immediate personal emergency, and the buyer gives the seller a separate dated and signed handwritten statement describing the emergency and waiving the right to cancel.</li><li>Sales conducted and completed entirely by mail or telephone, without other contact before delivery or performance.</li><li>Sales where the buyer initiated the contact and specifically requested the seller to visit the home to repair or maintain the buyer's personal property. If the seller then sells additional goods or services beyond replacement parts needed for the repair, that additional sale is not excluded.</li><li>Sales or rentals of real property, insurance, or securities or commodities by a registered broker-dealer.</li></ul>
+<p>So a homeowner who calls a plumber to fix a leak and agrees to that repair during the visit may fall under the repair exclusion. A homeowner who signs a contract for a new roof after a salesperson came to the door may be covered, depending on the facts.</p>
+<h2>What the seller must give you</h2>
+<p>Under the rule, the seller must give the buyer a fully completed receipt or copy of the contract at the time of the sale, in the same language used in the oral sales presentation, showing the date and the seller's name and address. Near the buyer's signature, in bold type of at least 10 points, it must include a statement that the buyer may cancel before midnight of the third business day after the date of the transaction.</p>
+<p>The seller must also give the buyer a completed form, in duplicate, captioned "Notice of Right to Cancel" or "Notice of Cancellation," with the seller's name and address, the transaction date, and the cancellation deadline filled in. The seller must tell the buyer orally, at the time of signing, about the right to cancel, and must not misrepresent that right.</p>
+<h2>Counting the three business days</h2>
+<p>The rule defines a business day as any calendar day except Sunday or a federal holiday. Saturdays count as business days. For example, if a contract is signed on a Friday, the three business days are Saturday, Monday, and Tuesday, unless a federal holiday falls on one of those days.</p>
+<h2>How to cancel</h2>
+<p>The notice says the buyer may cancel without penalty or obligation within three business days. To cancel, the buyer mails or delivers a signed and dated copy of the cancellation notice, or any other written notice, to the seller at the address of the seller's place of business, no later than midnight of the deadline. Keep a copy and proof of mailing.</p>
+<p>If the buyer cancels, the notice says any property traded in, payments made, and any negotiable instrument signed will be returned within ten business days after the seller receives the cancellation notice, and any security interest will be cancelled. The rule also requires the seller, within ten business days, to notify the buyer whether it intends to repossess or abandon delivered goods.</p>
+<h2>State laws</h2>
+<p>The rule notes that states have their own cancellation laws for door-to-door sales, and that state laws giving buyers greater protections may still apply. A state consumer protection office can explain state rules.</p>
+<div class="g-cta"><strong>Compare quotes from vetted local pros</strong><p>Request free estimates for your area.</p><a class="btn-primary" href="https://www.anrdoezrs.net/click-101948262-17142833" target="_blank" rel="noopener sponsored">Get free quotes →</a><small>Sponsored link: Angi. We may earn a commission at no cost to you.</small></div>
+<h2>Related guides</h2>
+<p>For hiring steps, see <a href="/guides/general-contracting">General Contracting</a>, <a href="/guides/roofing">Roofing</a>, and <a href="/guides/hvac">HVAC</a> guides, which cover comparing written estimates and checking licenses.</p>
+<h2>Sources</h2>
+<ul><li><a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-429" target="_blank" rel="noopener">16 CFR Part 429</a></li></ul>
+<h2>Frequently asked questions</h2><div class="faq-list"><details class="faq-item"><summary class="faq-q">How long do I have to cancel a door-to-door sale?</summary><div class="faq-a">Under the FTC Cooling-Off Rule, the buyer may cancel before midnight of the third business day after the date of the transaction. Business days exclude Sundays and federal holidays.</div></details><details class="faq-item"><summary class="faq-q">Does the Cooling-Off Rule apply to repairs I requested?</summary><div class="faq-a">The rule excludes sales where the buyer initiated the contact and specifically asked the seller to visit to repair or maintain the buyer's personal property. Additional goods or services sold during that visit, beyond needed replacement parts, are not excluded.</div></details><details class="faq-item"><summary class="faq-q">What is the minimum purchase price for the rule to apply?</summary><div class="faq-a">The rule applies to purchases of $25 or more if the sale is made at the buyer's residence, or $130 or more if made at other locations away from the seller's place of business.</div></details></div>
+<h2>Other guides</h2><div class="rel-grid"><a class="rel-link" href="/guides/plumbing"><span class="rel-emoji">🔧</span> Plumbing</a><a class="rel-link" href="/guides/electrical"><span class="rel-emoji">⚡</span> Electrical</a><a class="rel-link" href="/guides/roofing"><span class="rel-emoji">🏠</span> Roofing</a><a class="rel-link" href="/guides/general-contracting"><span class="rel-emoji">🔨</span> General Contracting</a><a class="rel-link" href="/guides/landscaping"><span class="rel-emoji">🌿</span> Landscaping</a><a class="rel-link" href="/guides/painting"><span class="rel-emoji">🎨</span> Painting</a><a class="rel-link" href="/guides/flooring"><span class="rel-emoji">🪵</span> Flooring</a><a class="rel-link" href="/guides/pool-spa"><span class="rel-emoji">🏊</span> Pool &amp; Spa</a><a class="rel-link" href="/guides/pest-control"><span class="rel-emoji">🐛</span> Pest Control</a><a class="rel-link" href="/guides/residential-cleaning"><span class="rel-emoji">🧹</span> Residential Cleaning</a><a class="rel-link" href="/guides/handyman"><span class="rel-emoji">🛠️</span> Handyman</a><a class="rel-link" href="/guides/moving"><span class="rel-emoji">🚛</span> Moving</a><a class="rel-link" href="/guides/home-security"><span class="rel-emoji">🔒</span> Home Security</a><a class="rel-link" href="/guides/solar-energy"><span class="rel-emoji">☀️</span> Solar Energy</a><a class="rel-link" href="/guides/auto-repair"><span class="rel-emoji">🚗</span> Auto Repair</a><a class="rel-link" href="/guides/pet-services"><span class="rel-emoji">🐾</span> Pet Services</a><a class="rel-link" href="/guides/personal-training"><span class="rel-emoji">💪</span> Personal Training</a><a class="rel-link" href="/guides/tutoring"><span class="rel-emoji">📚</span> Tutoring</a><a class="rel-link" href="/guides/accounting"><span class="rel-emoji">📊</span> Accounting</a><a class="rel-link" href="/guides/legal"><span class="rel-emoji">⚖️</span> Legal</a><a class="rel-link" href="/guides/mortgage"><span class="rel-emoji">🏡</span> Mortgage</a><a class="rel-link" href="/guides/digital-marketing"><span class="rel-emoji">📈</span> Digital Marketing</a><a class="rel-link" href="/guides/it-services"><span class="rel-emoji">💻</span> IT Services</a></div>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="footer-logo">AllCity<span>Pros</span></div>
+  <p>Independent local service guides for homeowners and small businesses.</p>
+  <p class="mt-4"><a href="/guides">All guides</a> &nbsp;·&nbsp; <a href="/privacy-policy">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms-of-service">Terms of Service</a> &nbsp;·&nbsp; <a href="mailto:hello@allcitypros.com?subject=Guide%20feedback">Send feedback</a></p>
+</footer>
+</body>
+</html>

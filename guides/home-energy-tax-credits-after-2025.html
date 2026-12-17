@@ -1,0 +1,221 @@
+<!-- Target: guides/home-energy-tax-credits-after-2025.html (served at /guides/home-energy-tax-credits-after-2025). Built from the repo's guides/hvac.html template. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script>
+    (function () {
+      var h = location.hostname;
+      if (h !== "allcitypros.com" && h !== "www.allcitypros.com") return;
+      var id = "G-4VYWLM1N6T";
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      window.gtag = gtag;
+      gtag("js", new Date());
+      gtag("config", id);
+    })();
+  </script>
+  <!-- acp-outbound-clicks -->
+  <script>
+    (function () {
+      var AMAZON = ["amazon.com", "amzn.to"];
+      var AFFILIATE = [
+        "angi.com", "homeadvisor.com", "thumbtack.com",
+        "awin.com", "awin1.com",
+        "cj.com", "anrdoezrs.net", "dpbolvw.net", "jdoqocy.com", "kqzyfj.com", "tkqlhce.com", "qksrv.net", "emjcd.com",
+        "impact.com", "impactradius.com", "sjv.io", "pxf.io",
+        "shareasale.com", "shareasale-analytics.com", "shrsl.com",
+        "partnerize.com", "prf.hn"
+      ];
+
+      function hostIs(host, root) {
+        if (!host) return false;
+        host = host.toLowerCase();
+        if (host === root) return true;
+        var suffix = "." + root;
+        return host.length > suffix.length && host.indexOf(suffix, host.length - suffix.length) === host.length - suffix.length;
+      }
+
+      function hostIn(host, roots) {
+        for (var i = 0; i < roots.length; i++) {
+          if (hostIs(host, roots[i])) return true;
+        }
+        return false;
+      }
+
+      function collapse(value) {
+        return (value || "").replace(/\s+/g, " ").trim();
+      }
+
+      function placementOf(node) {
+        while (node && node !== document) {
+          if (node.getAttribute) {
+            var value = collapse(node.getAttribute("data-placement"));
+            if (value) return value;
+          }
+          node = node.parentNode;
+        }
+        return "";
+      }
+
+      function markedAffiliate(node) {
+        while (node && node !== document) {
+          if (node.hasAttribute && node.hasAttribute("data-affiliate")) return true;
+          node = node.parentNode;
+        }
+        return false;
+      }
+
+      function relSponsored(anchor) {
+        var parts = (anchor.getAttribute("rel") || "").toLowerCase().split(/\s+/);
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i] === "sponsored") return true;
+        }
+        return false;
+      }
+
+      function linkDomain(url) {
+        if (url.protocol === "mailto:") {
+          var addr = url.pathname || "";
+          var at = addr.indexOf("@");
+          return at >= 0 ? addr.slice(at + 1).toLowerCase() : "";
+        }
+        return (url.hostname || "").toLowerCase();
+      }
+
+      function send(name, anchor, url) {
+        var params = {
+          link_url: url.href,
+          link_text: collapse(anchor.textContent),
+          page_path: location.pathname,
+          link_domain: linkDomain(url),
+          transport_type: "beacon"
+        };
+        var placement = placementOf(anchor);
+        if (placement) params.placement = placement;
+        if (typeof window.gtag !== "function") {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+        }
+        window.gtag("event", name, params);
+      }
+
+      function classify(anchor) {
+        var raw = anchor.getAttribute("href");
+        if (!raw) return null;
+        var url;
+        try {
+          url = new URL(raw, location.href);
+        } catch (err) {
+          return null;
+        }
+        var proto = url.protocol;
+        if (proto === "tel:" || proto === "mailto:") return {name: "contact_click", url: url};
+        if (proto !== "http:" && proto !== "https:") return null;
+        var host = (url.hostname || "").toLowerCase();
+        var here = (location.hostname || "").toLowerCase();
+        if (host === here || host === "allcitypros.com" || host === "www.allcitypros.com") return null;
+        if (hostIn(host, AMAZON)) return {name: "amazon_click", url: url};
+        if (relSponsored(anchor) || markedAffiliate(anchor) || hostIn(host, AFFILIATE)) {
+          return {name: "affiliate_click", url: url};
+        }
+        return null;
+      }
+
+      function onPointer(event) {
+        if (event.type === "auxclick") {
+          if (event.button !== 1) return;
+        } else if (event.button !== 0) {
+          return;
+        }
+        var node = event.target;
+        if (!node) return;
+        if (node.nodeType === 3) node = node.parentNode;
+        if (!node || !node.closest) return;
+        var anchor = node.closest("a");
+        if (!anchor) return;
+        var hit = classify(anchor);
+        if (!hit) return;
+        send(hit.name, anchor, hit.url);
+      }
+
+      document.addEventListener("click", onPointer);
+      document.addEventListener("auxclick", onPointer);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name='impact-site-verification' value='6b714473-0498-4933-83ec-09fb32acd5fa'>
+  <title>Home Energy Tax Credits After 2025: What Ended | AllCityPros</title>
+  <meta name="description" content="The IRS says the 25C home improvement credit ended for property placed in service after December 31, 2025, and the 25D clean energy credit ended for expenditures after that date. What it means for 2026 and 2027 projects.">
+  <link rel="canonical" href="https://allcitypros.com/guides/home-energy-tax-credits-after-2025">
+  <meta property="og:title" content="Home Energy Tax Credits After 2025: What Ended | AllCityPros">
+  <meta property="og:description" content="The IRS says the 25C home improvement credit ended for property placed in service after December 31, 2025, and the 25D clean energy credit ended for expenditures after that date. What it means for 2026 and 2027 projects.">
+  <meta property="og:type" content="article">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://allcitypros.com/#organization", "name": "AllCityPros", "url": "https://allcitypros.com/", "description": "AllCityPros publishes independent guides to help you compare providers. We do not endorse or rate specific businesses.", "email": "hello@allcitypros.com"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Home Energy Tax Credits After 2025: What Ended | AllCityPros","description":"The IRS says the 25C home improvement credit ended for property placed in service after December 31, 2025, and the 25D clean energy credit ended for expenditures after that date. What it means for 2026 and 2027 projects.","datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en-US","mainEntityOfPage":"https://allcitypros.com/guides/home-energy-tax-credits-after-2025","author":{"@type":"Organization","name":"AllCityPros","url":"https://allcitypros.com/"},"publisher":{"@type":"Organization","name":"AllCityPros","url":"https://allcitypros.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://allcitypros.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://allcitypros.com/guides"},{"@type":"ListItem","position":3,"name":"Home Energy Tax Credits","item":"https://allcitypros.com/guides/home-energy-tax-credits-after-2025"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is there a federal tax credit for energy efficient home improvements in 2026?","acceptedAnswer":{"@type":"Answer","text":"The IRS says the energy efficient home improvement credit (25C) will not be allowed for any property placed in service after December 31, 2025."}},{"@type":"Question","name":"Did the residential clean energy credit end too?","acceptedAnswer":{"@type":"Answer","text":"Yes. The IRS says the residential clean energy credit (25D) will not be allowed for any expenditures made after December 31, 2025."}},{"@type":"Question","name":"Can I still claim a credit for a 2025 installation?","acceptedAnswer":{"@type":"Answer","text":"Qualifying 2025 installations may still be claimed on the 2025 return, subject to that year's rules. A tax professional can confirm how the rules apply."}},{"@type":"Question","name":"Is there still a federal credit for a home EV charger?","acceptedAnswer":{"@type":"Answer","text":"The IRS says the 30C credit is not allowed for property placed in service after June 30, 2026."}}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<header class="site-header">
+  <a href="/" class="logo">AllCity<span>Pros</span></a>
+  <button class="nav-toggle" aria-label="Toggle navigation" onclick="this.nextElementSibling.classList.toggle('open')"><span></span><span></span><span></span></button>
+  <nav class="header-nav">
+    <a href="/">Cities</a>
+    <a href="/guides">Guides</a>
+    <a href="/#list-business">About</a>
+  </nav>
+</header>
+<nav class="breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/guides">Guides</a><span class="sep">›</span><span>Home Energy Tax Credits</span></nav>
+<section class="page-hero"><h1>Home Energy Tax Credits After 2025: What Ended</h1><p>Plain-language rules, checklists and what to ask &middot; Last reviewed December 16, 2026</p></section>
+<main class="g-wrap">
+<article class="g-article">
+<p class="g-lead">Federal credits for home energy improvements ended after 2025. Here is what the IRS says, and what homeowners can still check. Last reviewed December 16, 2026.</p>
+<p>Federal tax credits for home energy upgrades ended after 2025. In fact sheet FS-2025-05, dated August 21, 2025, the IRS says the energy efficient home improvement credit (section 25C) will not be allowed for any property placed in service after December 31, 2025, and the residential clean energy credit (section 25D) will not be allowed for any expenditures made after December 31, 2025. This guide explains what ended, what the dates mean, and what homeowners can still check. It is general information, not tax advice.</p>
+<h2>What ended</h2>
+<table class="g-table"><thead><tr><th>Credit</th><th>What it covered, in general</th><th>IRS termination</th></tr></thead><tbody><tr><td>Energy efficient home improvement credit (25C)</td><td>Energy-efficient home improvements</td><td>Not allowed for property placed in service after December 31, 2025</td></tr><tr><td>Residential clean energy credit (25D)</td><td>Residential clean energy property</td><td>Not allowed for expenditures made after December 31, 2025</td></tr></tbody></table>
+<p>The change came from Public Law 119-21, signed July 4, 2025, which accelerated the termination of several energy credits.</p>
+<h2>Placed in service and expenditures</h2>
+<p>The IRS ties the 25C cutoff to the date the property was placed in service, and the 25D cutoff to the date expenditures were made. A project paid for or ordered in 2025 but completed or paid later may fall on either side of the line, depending on the credit and the facts. A tax professional can explain how the dates apply to a specific project.</p>
+<h2>2025 projects claimed on the 2025 return</h2>
+<p>Homeowners who installed qualifying property in 2025 may still claim the credit on their 2025 federal return, subject to the rules for that year. Keep receipts, manufacturer certifications, and records of installation dates.</p>
+<h2>Contractor claims about credits</h2>
+<p>If a contractor says a project qualifies for a federal credit in 2026 or 2027, check the IRS guidance. The IRS fact sheet lists the termination dates. Be cautious about sales pitches that rely on a federal credit that has ended.</p>
+<div class="g-cta"><strong>Compare quotes from vetted local pros</strong><p>Request free estimates for your area.</p><a class="btn-primary" href="https://www.anrdoezrs.net/click-101948262-17142830" target="_blank" rel="noopener sponsored">Get free quotes →</a><small>Sponsored link: Angi. We may earn a commission at no cost to you.</small></div>
+<h2>Other ways to lower costs</h2>
+<p>State programs, local governments, and utilities sometimes offer rebates or incentives for energy-efficient equipment. These programs change and vary by location. Check your utility's website or state energy office for current offers, and ask for written terms.</p>
+<h2>Comparing quotes for efficiency upgrades</h2>
+<p>When pricing HVAC or other upgrades, compare written estimates, equipment model numbers, efficiency ratings, and warranties. See <a href="/guides/hvac">HVAC</a>, <a href="/guides/solar-energy">Solar Energy</a>, and our <a href="/guides/hiring-a-contractor-checklist">contractor checklist</a>.</p>
+<h2>Which home projects are affected</h2>
+<p>The two credits covered different kinds of spending. Section 25C applied to energy efficient home improvements, and section 25D applied to residential clean energy property. Both ended for the periods described above. Projects planned for 2026 or 2027 in categories that used to qualify should be budgeted without a federal credit, unless Congress changes the law.</p>
+<h2>Home EV chargers</h2>
+<p>The IRS says the alternative fuel vehicle refueling property credit (section 30C), which applied to certain home and business charging equipment, is not allowed for property placed in service after June 30, 2026. A charger placed in service in the first half of 2026 may still qualify under that credit's rules, including its location requirements. If you are planning a home charger installation now, check the current IRS guidance or ask a tax professional before assuming a federal credit applies. For planning the installation itself, our <a href="/guides/electrical">electrical</a> guide covers finding and checking licensed electricians.</p>
+<h2>Questions to ask before a project</h2>
+<ul><li>Does the quote depend on a federal tax credit? If so, ask for the basis in writing.</li><li>Are there state, local, or utility rebates, and what are the current terms?</li><li>What efficiency rating or model is being installed, and what warranty comes with it?</li><li>Does the project need a permit, and who will pull it?</li></ul>
+<h2>Records to keep</h2>
+<p>Keep contracts, invoices, proof of payment, and manufacturer certifications for any energy upgrade. These records can matter if you claim a credit for a qualifying 2025 installation on a 2025 return, or if you apply for a state or utility rebate with its own documentation rules.</p>
+<h2>What this does not change</h2>
+<p>The end of the federal credits does not change how projects are priced, permitted, or installed. Permits, inspections, licensed trades, and written contracts still matter. Utilities and state programs may offer their own incentives with separate rules, and those can end or change on their own schedules.</p>
+<p>Homeowners planning efficiency upgrades can still compare equipment on efficiency ratings and warranties. See our <a href="/guides/hvac">HVAC guide</a> for what to ask when replacing heating and cooling equipment.</p>
+<h2>Sources</h2>
+<ul><li><a href="https://www.irs.gov/newsroom/faqs-for-modification-of-sections-25c-25d-25e-30c-30d-45l-45w-and-179d-under-public-law-119-21-139-stat-72-july-4-2025-commonly-known-as-the-one-big-beautiful-bill-obbb" target="_blank" rel="noopener">IRS FS-2025-05</a></li><li><a href="https://www.irs.gov/credits-deductions/alternative-fuel-vehicle-refueling-property-credit" target="_blank" rel="noopener">IRS, Alternative Fuel Vehicle Refueling Property Credit</a></li></ul>
+<h2>Frequently asked questions</h2><div class="faq-list"><details class="faq-item"><summary class="faq-q">Is there a federal tax credit for energy efficient home improvements in 2026?</summary><div class="faq-a">The IRS says the energy efficient home improvement credit (25C) will not be allowed for any property placed in service after December 31, 2025.</div></details><details class="faq-item"><summary class="faq-q">Did the residential clean energy credit end too?</summary><div class="faq-a">Yes. The IRS says the residential clean energy credit (25D) will not be allowed for any expenditures made after December 31, 2025.</div></details><details class="faq-item"><summary class="faq-q">Can I still claim a credit for a 2025 installation?</summary><div class="faq-a">Qualifying 2025 installations may still be claimed on the 2025 return, subject to that year's rules. A tax professional can confirm how the rules apply.</div></details><details class="faq-item"><summary class="faq-q">Is there still a federal credit for a home EV charger?</summary><div class="faq-a">The IRS says the 30C credit is not allowed for property placed in service after June 30, 2026.</div></details></div>
+<h2>Other guides</h2><div class="rel-grid"><a class="rel-link" href="/guides/plumbing"><span class="rel-emoji">🔧</span> Plumbing</a><a class="rel-link" href="/guides/electrical"><span class="rel-emoji">⚡</span> Electrical</a><a class="rel-link" href="/guides/roofing"><span class="rel-emoji">🏠</span> Roofing</a><a class="rel-link" href="/guides/general-contracting"><span class="rel-emoji">🔨</span> General Contracting</a><a class="rel-link" href="/guides/landscaping"><span class="rel-emoji">🌿</span> Landscaping</a><a class="rel-link" href="/guides/painting"><span class="rel-emoji">🎨</span> Painting</a><a class="rel-link" href="/guides/flooring"><span class="rel-emoji">🪵</span> Flooring</a><a class="rel-link" href="/guides/pool-spa"><span class="rel-emoji">🏊</span> Pool &amp; Spa</a><a class="rel-link" href="/guides/pest-control"><span class="rel-emoji">🐛</span> Pest Control</a><a class="rel-link" href="/guides/residential-cleaning"><span class="rel-emoji">🧹</span> Residential Cleaning</a><a class="rel-link" href="/guides/handyman"><span class="rel-emoji">🛠️</span> Handyman</a><a class="rel-link" href="/guides/moving"><span class="rel-emoji">🚛</span> Moving</a><a class="rel-link" href="/guides/home-security"><span class="rel-emoji">🔒</span> Home Security</a><a class="rel-link" href="/guides/solar-energy"><span class="rel-emoji">☀️</span> Solar Energy</a><a class="rel-link" href="/guides/auto-repair"><span class="rel-emoji">🚗</span> Auto Repair</a><a class="rel-link" href="/guides/pet-services"><span class="rel-emoji">🐾</span> Pet Services</a><a class="rel-link" href="/guides/personal-training"><span class="rel-emoji">💪</span> Personal Training</a><a class="rel-link" href="/guides/tutoring"><span class="rel-emoji">📚</span> Tutoring</a><a class="rel-link" href="/guides/accounting"><span class="rel-emoji">📊</span> Accounting</a><a class="rel-link" href="/guides/legal"><span class="rel-emoji">⚖️</span> Legal</a><a class="rel-link" href="/guides/mortgage"><span class="rel-emoji">🏡</span> Mortgage</a><a class="rel-link" href="/guides/digital-marketing"><span class="rel-emoji">📈</span> Digital Marketing</a><a class="rel-link" href="/guides/it-services"><span class="rel-emoji">💻</span> IT Services</a></div>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="footer-logo">AllCity<span>Pros</span></div>
+  <p>Independent local service guides for homeowners and small businesses.</p>
+  <p class="mt-4"><a href="/guides">All guides</a> &nbsp;·&nbsp; <a href="/privacy-policy">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms-of-service">Terms of Service</a> &nbsp;·&nbsp; <a href="mailto:hello@allcitypros.com?subject=Guide%20feedback">Send feedback</a></p>
+</footer>
+</body>
+</html>

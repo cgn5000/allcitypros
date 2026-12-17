@@ -1,0 +1,226 @@
+<!-- Target: guides/hiring-a-contractor-checklist.html (served at /guides/hiring-a-contractor-checklist). Built from the repo's guides/hvac.html template. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script>
+    (function () {
+      var h = location.hostname;
+      if (h !== "allcitypros.com" && h !== "www.allcitypros.com") return;
+      var id = "G-4VYWLM1N6T";
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      window.gtag = gtag;
+      gtag("js", new Date());
+      gtag("config", id);
+    })();
+  </script>
+  <!-- acp-outbound-clicks -->
+  <script>
+    (function () {
+      var AMAZON = ["amazon.com", "amzn.to"];
+      var AFFILIATE = [
+        "angi.com", "homeadvisor.com", "thumbtack.com",
+        "awin.com", "awin1.com",
+        "cj.com", "anrdoezrs.net", "dpbolvw.net", "jdoqocy.com", "kqzyfj.com", "tkqlhce.com", "qksrv.net", "emjcd.com",
+        "impact.com", "impactradius.com", "sjv.io", "pxf.io",
+        "shareasale.com", "shareasale-analytics.com", "shrsl.com",
+        "partnerize.com", "prf.hn"
+      ];
+
+      function hostIs(host, root) {
+        if (!host) return false;
+        host = host.toLowerCase();
+        if (host === root) return true;
+        var suffix = "." + root;
+        return host.length > suffix.length && host.indexOf(suffix, host.length - suffix.length) === host.length - suffix.length;
+      }
+
+      function hostIn(host, roots) {
+        for (var i = 0; i < roots.length; i++) {
+          if (hostIs(host, roots[i])) return true;
+        }
+        return false;
+      }
+
+      function collapse(value) {
+        return (value || "").replace(/\s+/g, " ").trim();
+      }
+
+      function placementOf(node) {
+        while (node && node !== document) {
+          if (node.getAttribute) {
+            var value = collapse(node.getAttribute("data-placement"));
+            if (value) return value;
+          }
+          node = node.parentNode;
+        }
+        return "";
+      }
+
+      function markedAffiliate(node) {
+        while (node && node !== document) {
+          if (node.hasAttribute && node.hasAttribute("data-affiliate")) return true;
+          node = node.parentNode;
+        }
+        return false;
+      }
+
+      function relSponsored(anchor) {
+        var parts = (anchor.getAttribute("rel") || "").toLowerCase().split(/\s+/);
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i] === "sponsored") return true;
+        }
+        return false;
+      }
+
+      function linkDomain(url) {
+        if (url.protocol === "mailto:") {
+          var addr = url.pathname || "";
+          var at = addr.indexOf("@");
+          return at >= 0 ? addr.slice(at + 1).toLowerCase() : "";
+        }
+        return (url.hostname || "").toLowerCase();
+      }
+
+      function send(name, anchor, url) {
+        var params = {
+          link_url: url.href,
+          link_text: collapse(anchor.textContent),
+          page_path: location.pathname,
+          link_domain: linkDomain(url),
+          transport_type: "beacon"
+        };
+        var placement = placementOf(anchor);
+        if (placement) params.placement = placement;
+        if (typeof window.gtag !== "function") {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+        }
+        window.gtag("event", name, params);
+      }
+
+      function classify(anchor) {
+        var raw = anchor.getAttribute("href");
+        if (!raw) return null;
+        var url;
+        try {
+          url = new URL(raw, location.href);
+        } catch (err) {
+          return null;
+        }
+        var proto = url.protocol;
+        if (proto === "tel:" || proto === "mailto:") return {name: "contact_click", url: url};
+        if (proto !== "http:" && proto !== "https:") return null;
+        var host = (url.hostname || "").toLowerCase();
+        var here = (location.hostname || "").toLowerCase();
+        if (host === here || host === "allcitypros.com" || host === "www.allcitypros.com") return null;
+        if (hostIn(host, AMAZON)) return {name: "amazon_click", url: url};
+        if (relSponsored(anchor) || markedAffiliate(anchor) || hostIn(host, AFFILIATE)) {
+          return {name: "affiliate_click", url: url};
+        }
+        return null;
+      }
+
+      function onPointer(event) {
+        if (event.type === "auxclick") {
+          if (event.button !== 1) return;
+        } else if (event.button !== 0) {
+          return;
+        }
+        var node = event.target;
+        if (!node) return;
+        if (node.nodeType === 3) node = node.parentNode;
+        if (!node || !node.closest) return;
+        var anchor = node.closest("a");
+        if (!anchor) return;
+        var hit = classify(anchor);
+        if (!hit) return;
+        send(hit.name, anchor, hit.url);
+      }
+
+      document.addEventListener("click", onPointer);
+      document.addEventListener("auxclick", onPointer);
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name='impact-site-verification' value='6b714473-0498-4933-83ec-09fb32acd5fa'>
+  <title>Hiring a Contractor: A 10-Step Checklist for Homeowners | AllCityPros</title>
+  <meta name="description" content="A step-by-step checklist for hiring a home contractor: describe the job, compare written estimates, check licenses, insurance and permits, spot red flags, and get the contract in writing.">
+  <link rel="canonical" href="https://allcitypros.com/guides/hiring-a-contractor-checklist">
+  <meta property="og:title" content="Hiring a Contractor: A 10-Step Checklist for Homeowners | AllCityPros">
+  <meta property="og:description" content="A step-by-step checklist for hiring a home contractor: describe the job, compare written estimates, check licenses, insurance and permits, spot red flags, and get the contract in writing.">
+  <meta property="og:type" content="article">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://allcitypros.com/#organization", "name": "AllCityPros", "url": "https://allcitypros.com/", "description": "AllCityPros publishes independent guides to help you compare providers. We do not endorse or rate specific businesses.", "email": "hello@allcitypros.com"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Hiring a Contractor: A 10-Step Checklist for Homeowners | AllCityPros","description":"A step-by-step checklist for hiring a home contractor: describe the job, compare written estimates, check licenses, insurance and permits, spot red flags, and get the contract in writing.","datePublished":"2026-12-16","dateModified":"2026-12-16","inLanguage":"en-US","mainEntityOfPage":"https://allcitypros.com/guides/hiring-a-contractor-checklist","author":{"@type":"Organization","name":"AllCityPros","url":"https://allcitypros.com/"},"publisher":{"@type":"Organization","name":"AllCityPros","url":"https://allcitypros.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://allcitypros.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://allcitypros.com/guides"},{"@type":"ListItem","position":3,"name":"Hiring a Contractor Checklist","item":"https://allcitypros.com/guides/hiring-a-contractor-checklist"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many estimates should I get from contractors?","acceptedAnswer":{"@type":"Answer","text":"Our guides recommend getting at least three written estimates and comparing the scope of work, materials, and what is included, not just the price."}},{"@type":"Question","name":"Should I pay a contractor up front?","acceptedAnswer":{"@type":"Answer","text":"Our guides list large cash deposits or payment demanded up front in full as a red flag. A payment schedule tied to progress is common."}},{"@type":"Question","name":"Do I need a permit for home improvement work?","acceptedAnswer":{"@type":"Answer","text":"Many projects need a building permit from the city or county. Ask the contractor who will pull the permit and schedule inspections, and check with your local permit office."}}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/guides.css">
+</head>
+<body>
+<header class="site-header">
+  <a href="/" class="logo">AllCity<span>Pros</span></a>
+  <button class="nav-toggle" aria-label="Toggle navigation" onclick="this.nextElementSibling.classList.toggle('open')"><span></span><span></span><span></span></button>
+  <nav class="header-nav">
+    <a href="/">Cities</a>
+    <a href="/guides">Guides</a>
+    <a href="/#list-business">About</a>
+  </nav>
+</header>
+<nav class="breadcrumb"><a href="/">Home</a><span class="sep">›</span><a href="/guides">Guides</a><span class="sep">›</span><span>Hiring a Contractor Checklist</span></nav>
+<section class="page-hero"><h1>Hiring a Contractor: A 10-Step Checklist for Homeowners</h1><p>Plain-language rules, checklists and what to ask &middot; Last reviewed December 16, 2026</p></section>
+<main class="g-wrap">
+<article class="g-article">
+<p class="g-lead">Ten steps for hiring a home contractor, from describing the job to checking the finished work. Last reviewed December 16, 2026.</p>
+<p>Hiring a contractor for a repair, remodel, or replacement is easier when the steps are written down. This checklist collects the steps our service guides use: describing the job, getting written estimates, checking licenses and insurance, confirming permits, and getting the agreement in writing. It is general information, not legal advice. Local rules vary, so check with your city or state.</p>
+<h2>1. Describe the job clearly</h2>
+<p>Write down what you want done, what problem you are solving, and any details such as the age and brand of existing equipment or materials. A clear description helps contractors quote the same scope, so estimates can be compared.</p>
+<h2>2. Get at least three written estimates</h2>
+<p>Our guides recommend getting at least three written estimates. Ask each contractor to list materials, labor, model numbers or product names where relevant, and what is included, such as permits, disposal, and cleanup.</p>
+<ul><li>Compare the scope, not just the price.</li><li>Ask what could change the price, such as hidden damage.</li><li>Ask for a timeline and payment schedule.</li></ul>
+<div class="g-cta"><strong>Compare quotes from vetted local pros</strong><p>Request free estimates for your area.</p><a class="btn-primary" href="https://www.anrdoezrs.net/click-101948262-17142833" target="_blank" rel="noopener sponsored">Get free quotes →</a><small>Sponsored link: Angi. We may earn a commission at no cost to you.</small></div>
+<h2>3. Check licenses and insurance</h2>
+<p>Licensing rules vary by state and city. Many states license contractors in trades such as HVAC, plumbing, electrical, roofing, and general contracting. Our service guides list who issues licenses by state and where to check one. Ask for proof of liability insurance, and workers' compensation coverage where required.</p>
+<p>See the licensing tables on <a href="/guides/hvac">HVAC</a>, <a href="/guides/plumbing">Plumbing</a>, <a href="/guides/electrical">Electrical</a>, and <a href="/guides/roofing">Roofing</a>.</p>
+<h2>4. Confirm permits</h2>
+<p>Many projects need a building permit from the city or county. Ask who will pull the permit, whether it is included in the price, and who will schedule inspections. City pages on this site link to official building-permit pages where available.</p>
+<h2>5. Watch for red flags</h2>
+<ul><li>Pressure to decide today, or special pricing that expires immediately.</li><li>Large cash deposits or payment demanded up front in full.</li><li>No license number or proof of insurance when asked.</li><li>A quote with no details on materials, model numbers, or scope.</li><li>A request to sign a blank or incomplete contract.</li></ul>
+<h2>6. Get everything in writing</h2>
+<p>Before work begins, get a written contract that includes the scope, materials, price, start and completion dates, payment schedule, warranty terms, and who handles permits. Keep copies of the contract, estimates, receipts, and communications.</p>
+<h2>7. Know your cancellation rights</h2>
+<p>If a salesperson came to your home and you signed a contract there, the FTC Cooling-Off Rule may give you three business days to cancel, with some exclusions. See our guide to the <a href="/guides/ftc-cooling-off-rule-door-to-door-sales">FTC Cooling-Off Rule</a>.</p>
+<h2>8. Check tax credits before relying on them</h2>
+<p>The IRS says the energy efficient home improvement credit (25C) is not allowed for property placed in service after December 31, 2025, and the residential clean energy credit (25D) is not allowed for expenditures made after December 31, 2025. See <a href="/guides/home-energy-tax-credits-after-2025">home energy tax credits after 2025</a>. State or utility rebates may still exist; check with your utility.</p>
+<h2>9. Pay in stages</h2>
+<p>A payment schedule tied to progress, with a final payment after completion and any required inspections, is common. Avoid paying the full amount up front. Keep records of each payment.</p>
+<h2>10. Inspect the finished work</h2>
+<p>Walk through the work with the contractor, check that the scope was completed, and confirm that permits were closed if required. Keep warranty documents.</p>
+<h2>How to compare estimates side by side</h2>
+<p>Once the estimates arrive, put them next to each other and check that each one covers the same work. A lower price can reflect a smaller scope, different materials, or items left out, such as permits, haul-away, or patching and painting after the job. Ask each contractor to explain any difference in scope in writing.</p>
+<ul><li>Scope: does each estimate list the same tasks and rooms or areas?</li><li>Materials: are brands, models, or grades named?</li><li>Included costs: permits, inspections, disposal, and cleanup.</li><li>Timeline: start date, expected duration, and what could cause delays.</li><li>Warranty: what is covered, for how long, and who handles warranty claims.</li></ul>
+<h2>After a storm or emergency</h2>
+<p>Damage after storms can lead to rushed decisions. Our roofing guide suggests avoiding rushed decisions and getting an independent inspection first. Be cautious if someone goes door to door offering repairs and asks for a large payment up front or wants you to sign before you have compared options. If you sign at home after a sales visit, the cancellation rights in our <a href="/guides/ftc-cooling-off-rule-door-to-door-sales">FTC Cooling-Off Rule guide</a> may apply.</p>
+<h2>If something goes wrong</h2>
+<p>If the work does not match the contract, start by raising the issue with the contractor in writing and referring to the written scope. Keep photos, messages, and receipts. If the problem is not resolved, your state contractor licensing board or consumer protection office may have a complaint process; our service guides link to licensing agencies by state.</p>
+<h2>Sources</h2>
+<ul><li><a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-429" target="_blank" rel="noopener">eCFR, 16 CFR Part 429, Cooling-Off Rule</a></li><li><a href="https://www.irs.gov/newsroom/faqs-for-modification-of-sections-25c-25d-25e-30c-30d-45l-45w-and-179d-under-public-law-119-21-139-stat-72-july-4-2025-commonly-known-as-the-one-big-beautiful-bill-obbb" target="_blank" rel="noopener">IRS, FAQs on modification of energy credits under Public Law 119-21 (FS-2025-05)</a></li></ul>
+<h2>Frequently asked questions</h2><div class="faq-list"><details class="faq-item"><summary class="faq-q">How many estimates should I get from contractors?</summary><div class="faq-a">Our guides recommend getting at least three written estimates and comparing the scope of work, materials, and what is included, not just the price.</div></details><details class="faq-item"><summary class="faq-q">Should I pay a contractor up front?</summary><div class="faq-a">Our guides list large cash deposits or payment demanded up front in full as a red flag. A payment schedule tied to progress is common.</div></details><details class="faq-item"><summary class="faq-q">Do I need a permit for home improvement work?</summary><div class="faq-a">Many projects need a building permit from the city or county. Ask the contractor who will pull the permit and schedule inspections, and check with your local permit office.</div></details></div>
+<h2>Other guides</h2><div class="rel-grid"><a class="rel-link" href="/guides/plumbing"><span class="rel-emoji">🔧</span> Plumbing</a><a class="rel-link" href="/guides/electrical"><span class="rel-emoji">⚡</span> Electrical</a><a class="rel-link" href="/guides/roofing"><span class="rel-emoji">🏠</span> Roofing</a><a class="rel-link" href="/guides/general-contracting"><span class="rel-emoji">🔨</span> General Contracting</a><a class="rel-link" href="/guides/landscaping"><span class="rel-emoji">🌿</span> Landscaping</a><a class="rel-link" href="/guides/painting"><span class="rel-emoji">🎨</span> Painting</a><a class="rel-link" href="/guides/flooring"><span class="rel-emoji">🪵</span> Flooring</a><a class="rel-link" href="/guides/pool-spa"><span class="rel-emoji">🏊</span> Pool &amp; Spa</a><a class="rel-link" href="/guides/pest-control"><span class="rel-emoji">🐛</span> Pest Control</a><a class="rel-link" href="/guides/residential-cleaning"><span class="rel-emoji">🧹</span> Residential Cleaning</a><a class="rel-link" href="/guides/handyman"><span class="rel-emoji">🛠️</span> Handyman</a><a class="rel-link" href="/guides/moving"><span class="rel-emoji">🚛</span> Moving</a><a class="rel-link" href="/guides/home-security"><span class="rel-emoji">🔒</span> Home Security</a><a class="rel-link" href="/guides/solar-energy"><span class="rel-emoji">☀️</span> Solar Energy</a><a class="rel-link" href="/guides/auto-repair"><span class="rel-emoji">🚗</span> Auto Repair</a><a class="rel-link" href="/guides/pet-services"><span class="rel-emoji">🐾</span> Pet Services</a><a class="rel-link" href="/guides/personal-training"><span class="rel-emoji">💪</span> Personal Training</a><a class="rel-link" href="/guides/tutoring"><span class="rel-emoji">📚</span> Tutoring</a><a class="rel-link" href="/guides/accounting"><span class="rel-emoji">📊</span> Accounting</a><a class="rel-link" href="/guides/legal"><span class="rel-emoji">⚖️</span> Legal</a><a class="rel-link" href="/guides/mortgage"><span class="rel-emoji">🏡</span> Mortgage</a><a class="rel-link" href="/guides/digital-marketing"><span class="rel-emoji">📈</span> Digital Marketing</a><a class="rel-link" href="/guides/it-services"><span class="rel-emoji">💻</span> IT Services</a></div>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="footer-logo">AllCity<span>Pros</span></div>
+  <p>Independent local service guides for homeowners and small businesses.</p>
+  <p class="mt-4"><a href="/guides">All guides</a> &nbsp;·&nbsp; <a href="/privacy-policy">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms-of-service">Terms of Service</a> &nbsp;·&nbsp; <a href="mailto:hello@allcitypros.com?subject=Guide%20feedback">Send feedback</a></p>
+</footer>
+</body>
+</html>
