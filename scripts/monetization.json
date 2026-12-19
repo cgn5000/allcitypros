@@ -1,5 +1,5 @@
 {
-  "_readme": "Affiliate CTAs render only for categories with a url. Keys are the service ids in scripts/guide_data.py (underscores), which generate_guides.py looks up. Angi links are CJ (Commission Junction) for property PID 101948262. Do not add parameters. Non-home services are omitted on purpose: legal, mortgage, accounting, tutoring, personal_training, it_services, digital_marketing, solar_energy, auto_repair, pet_services. There is no home-builder or custom-homes category. formspree_id is reserved for a future lead form.",
+  "_readme": "Affiliate CTAs render only for categories with a url. Keys are the service ids in scripts/guide_data.py (underscores), which generate_guides.py looks up. Angi links are CJ (Commission Junction) for property PID 101948262. Do not add parameters. Non-home services are omitted on purpose: legal, mortgage, accounting, tutoring, personal_training, it_services, digital_marketing, solar_energy, auto_repair, pet_services. There is no home-builder or custom-homes category. formspree_id is reserved for a future lead form. home_cta is the homepage block and reuses the general home-services link (17141197).",
   "formspree_id": "",
   "cta": {
     "hvac": {
@@ -72,5 +72,12 @@
       "partner": "Angi",
       "url": "https://www.anrdoezrs.net/click-101948262-17141197"
     }
+  },
+  "home_cta": {
+    "label": "Get free quotes",
+    "partner": "Angi",
+    "url": "https://www.anrdoezrs.net/click-101948262-17141197",
+    "headline": "Planning a home project?",
+    "blurb": "Compare free quotes from local pros for repairs, remodeling, cleaning and more."
   }
 }

@@ -115,6 +115,7 @@ FOOT = """
 <footer class="site-footer">
   <div class="footer-logo">AllCity<span>Pros</span></div>
   <p>Independent local service guides for homeowners and small businesses.</p>
+  <p class="footer-disclosure">Affiliate disclosure: some pages link to free-quote requests from local pros. These are sponsored links, and we may earn a commission if you request a quote, at no cost to you. They do not change what the guides say.</p>
   <p class="mt-4"><a href="/guides">All guides</a> &nbsp;·&nbsp; <a href="/privacy-policy">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms-of-service">Terms of Service</a> &nbsp;·&nbsp; <a href="mailto:hello@allcitypros.com?subject=Guide%20feedback">Send feedback</a></p>
 </footer>
 </body>
@@ -562,6 +563,19 @@ def guides_index():
 <h2>Popular cities</h2><div class="rel-grid">{city_cards}</div>
 <p class="g-disclaimer">AllCityPros is an independent information resource and does not endorse or rate specific businesses.</p></article></main>""" + FOOT
 
+def quote_url(cat):
+    """Sponsored quote URL for a service, exactly as in monetization.json, or None."""
+    return (CFG.get("cta", {}).get(cat) or {}).get("url") or None
+
+def city_quote_list(city_name):
+    """City hubs without Census rows: one quote link per service that has one."""
+    items = "".join(f'<li>{CAT_EMOJI[c]} {esc(d["label"])}: {LR.quote_cell(quote_url(c), esc(d["label"]))}</li>'
+                    for c, d in CATS.items() if quote_url(c))
+    if not items:
+        return ""
+    return (f'<h2>Get quotes in {esc(city_name)}</h2><ul class="quote-list">{items}</ul>'
+            '<p class="g-small">Quote links are sponsored: we may earn a commission if you request a quote, at no cost to you.</p>')
+
 def city_hub(city):
     name, st = CITIES[city]
     url = f"{DOMAIN}/{city}"
@@ -585,6 +599,7 @@ def city_hub(city):
                     f'{esc(d["label"])}</a>' for c, d in CATS.items())
     local = "".join(f'<a class="rel-link" href="{gpath(city, c)}">{esc(CORE_TITLE.get(c, CATS[c]["label"]))} in {esc(name)}</a>'
                     for c in sorted(CATS, key=lambda c: (not LR.has_core_data(city, c), list(CATS).index(c))))
+    market_html = LR.city_market_table(city, [(c, CATS[c]["label"]) for c in CATS], quote_url)
     p = LR.PERMITS.get(city) or {}
     permit_html = (f'<h2>Building permits in {esc(name)}</h2><p>Residential building permits are issued by '
                    f'<a href="{esc(p["url"])}" target="_blank" rel="noopener">{esc(p["issuer"])}</a>. '
@@ -596,12 +611,21 @@ def city_hub(city):
 <p>These guides explain what typical projects cost, how to compare providers and how to check licensing in {esc(STATE_NAMES[st])}.</p>
 {LR.city_license_table(city, STATE_NAMES[st])}
 {permit_html}
-{LR.city_market_table(city, [(c, CATS[c]["label"]) for c in CATS])}
+{market_html or city_quote_list(name)}
 {LR.city_climate_line(city, name)}
 <h2>Local notes for {esc(name)}</h2>
 <p class="g-small">{esc(name)} pages for each service. HVAC, plumbing, electrical, roofing, contracting and lawyer pages include the licensing body, permit office, local firm counts and wages, with sources.</p>
 <div class="rel-grid">{local}</div>
 <p class="g-disclaimer">AllCityPros is an independent information resource and does not endorse or rate specific businesses. Sample directory entries from an earlier version of this site are kept for reference and are not verified.</p></article></main>""" + FOOT
+
+def home_cta_html():
+    c = CFG.get("home_cta") or {}
+    if not c.get("url"):
+        return ""
+    return (f'<div class="section"><div class="g-article"><div class="g-cta"><strong>{esc(c.get("headline", "Compare quotes from local pros"))}</strong>'
+            f'<p>{esc(c.get("blurb", ""))}</p>'
+            f'<a class="btn-primary" href="{esc(c["url"])}" target="_blank" rel="noopener sponsored">{esc(c.get("label", "Get free quotes"))} →</a>'
+            f'<small>Sponsored link{": " + esc(c["partner"]) if c.get("partner") else ""}. We may earn a commission at no cost to you.</small></div></div></div>')
 
 def homepage():
     url = DOMAIN + "/"
@@ -629,6 +653,7 @@ def homepage():
 </div></section>
 <main>
 <div class="section"><h2 class="section-title">Browse guides by service</h2><p class="section-sub">Pick a service to see guides for every city we cover</p><div class="g-article"><div class="rel-grid">{cats}</div></div></div>
+{home_cta_html()}
 <div class="section"><h2 class="section-title">Popular guides</h2><div class="g-article"><div class="rel-grid">{pop}</div></div></div>
 <div class="section" id="cities"><h2 class="section-title">Browse by city</h2><p class="section-sub">Select your city to see every guide for it</p>
   <div class="city-grid" id="city-grid">{cards}</div>

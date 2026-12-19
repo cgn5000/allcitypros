@@ -317,21 +317,38 @@ def city_license_table(city, state):
             src(f"Compiled from each state agency's official site, checked {CHECKED}. Details and sources are on each trade page."))
 
 
-def city_market_table(city, cats_labels):
+def quote_cell(url, label):
+    """Sponsored quote link for one service row. url comes from monetization.json unchanged."""
+    if not url:
+        return "&mdash;"
+    return (f'<a class="quote-link" href="{esc(url)}" target="_blank" rel="noopener sponsored">Get free quotes'
+            f'<span class="sr-only"> for {label} (sponsored link, opens in a new tab)</span> &rarr;</a>')
+
+
+def city_market_table(city, cats_labels, quote_url=None):
+    """quote_url(cat) -> sponsored quote URL or None. Adds a Quotes column when any row has one."""
     data = CBP.get(city, {})
     rows = []
+    any_quote = False
     for cat, label in cats_labels:
         nc = SERVICE_NAICS.get(cat)
         if nc and nc in data and cat != "plumbing":  # plumbing shares HVAC's industry; list it once
             lab = "HVAC &amp; plumbing" if cat == "hvac" else esc(label)
-            rows.append(f'<tr><td><a href="/guides/{city}-{cat.replace("_", "-")}">{lab}</a></td>'
-                        f'<td>{esc(NAICS[nc])}</td><td>{n(data[nc]["est"])}</td><td>{n(data[nc]["emp"])}</td></tr>')
+            url = quote_url(cat) if quote_url else None
+            any_quote = any_quote or bool(url)
+            row = (f'<tr><td><a href="/guides/{city}-{cat.replace("_", "-")}">{lab}</a></td>'
+                   f'<td>{esc(NAICS[nc])}</td><td>{n(data[nc]["est"])}</td><td>{n(data[nc]["emp"])}</td>')
+            rows.append((row, url, lab))
     if not rows:
         return ""
+    body = "".join(r + (f"<td>{quote_cell(u, l)}</td>" if any_quote else "") + "</tr>" for r, u, l in rows)
+    head = "<th>Service</th><th>Census industry</th><th>Locations</th><th>Employees</th>" + ("<th>Quotes</th>" if any_quote else "")
+    note = ('<p class="g-small">Quote links are sponsored: we may earn a commission if you request a quote, at no cost to you. '
+            'They do not change the Census figures.</p>') if any_quote else ""
     return (f"<h2>Local businesses by trade in {esc(county_label(city))}</h2>"
             "<p>How many employer businesses each trade has locally, from the Census Bureau's County Business Patterns.</p>"
-            '<table class="g-table g-wide"><thead><tr><th>Service</th><th>Census industry</th><th>Locations</th><th>Employees</th></tr></thead>'
-            f"<tbody>{''.join(rows)}</tbody></table>" +
+            f'<table class="g-table g-wide"><thead><tr>{head}</tr></thead>'
+            f"<tbody>{body}</tbody></table>" + note +
             src(f"Source: {ext(CBP_URL, 'U.S. Census Bureau, County Business Patterns ' + CBP_YEAR)}. Employer establishments only. Checked {CHECKED}."))
 
 

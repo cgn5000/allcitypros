@@ -687,3 +687,5 @@ details[open] .faq-q::after { content:"－"; }
   color:var(--blue);
 }
 .rel-emoji { font-size:1rem; }
+
+.footer-disclosure{font-size:.8rem;opacity:.8;max-width:720px;margin:10px auto 0;line-height:1.5}

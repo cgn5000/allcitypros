@@ -25,3 +25,8 @@
 .g-wide { font-size: 0.9rem; }
 .g-wide td { vertical-align: top; }
 @media (max-width: 600px) { .g-facts th { width: auto; } .g-wide { display: block; overflow-x: auto; } }
+
+/* Sponsored quote links on city hubs (service rows) and footer disclosure. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.quote-link{font-weight:600;white-space:nowrap}
+.quote-list{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:6px}
