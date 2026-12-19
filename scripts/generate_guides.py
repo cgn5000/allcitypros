@@ -541,6 +541,23 @@ def category_hub(cat):
 </main>""" + FOOT
 
 
+def topic_guides():
+    """Hand-written topic guides as [(slug, label, emoji)], from topic_guides.json plus any unlisted page on disk."""
+    cfg = json.load(open(os.path.join(ROOT, "scripts/topic_guides.json"), encoding="utf-8"))
+    listed = [g for g in cfg.get("guides", []) if os.path.exists(os.path.join(ROOT, "guides", g["slug"] + ".html"))]
+    out = [(g["slug"], g["label"], g.get("emoji", "📄")) for g in listed]
+    known = {g["slug"] for g in listed} | {slug(c) for c in CATS} | {"index"}
+    city_prefixes = tuple(f"{c}-" for c in CITIES)
+    for f in sorted(os.listdir(os.path.join(ROOT, "guides"))):
+        name = f[:-5] if f.endswith(".html") else None
+        if not name or name in known or name.startswith(city_prefixes):
+            continue
+        m = re.search(r"<title>([^<|]+)", open(os.path.join(ROOT, "guides", f), encoding="utf-8").read())
+        label = html.unescape(m.group(1)).strip() if m else name.replace("-", " ").capitalize()
+        print(f"warning: guides/{f} is not in scripts/topic_guides.json; listing it as {label!r}")
+        out.append((name, label, "📄"))
+    return out
+
 def guides_index():
     url = f"{DOMAIN}/guides"
     title = "Local Service Guides: Costs, Hiring Tips & Red Flags | AllCityPros"
@@ -554,13 +571,17 @@ def guides_index():
     cards = "".join(f'<a class="rel-link" href="/guides/{slug(c)}"><span class="rel-emoji">{CAT_EMOJI[c]}</span> {esc(d["label"])} guides</a>' for c, d in CATS.items())
     top = [c for c in WAVE1 if c in CITIES][:WAVE1_N]
     city_cards = "".join(f'<a class="rel-link" href="/{c}">{esc(CITIES[c][0])}, {CITIES[c][1]}</a>' for c in top)
+    topics = topic_guides()
+    topic_html = ('<h2>Topic guides</h2><div class="rel-grid">' + "".join(
+        f'<a class="rel-link" href="/guides/{t}"><span class="rel-emoji">{e}</span> {esc(l)}</a>' for t, l, e in topics)
+        + "</div>\n") if topics else ""
     lead = (f"These {len(CATS)} guides cover typical costs, questions to ask, licensing checks and red flags "
             f"for homeowners and small businesses in {len(CITIES)} U.S. cities. They do not rank businesses. "
             f"Last reviewed {REVIEWED_LONG}.")
     return HEAD.format(title=esc(title), desc=esc(desc), canon=url, ld=ld, robots="") + f"""{breadcrumb_html([("Home", "/"), ("Guides", "")])}
 <section class="page-hero"><h1>Local Service Guides</h1><p>What it costs, how to hire well and what to watch out for &mdash; in {len(CITIES)} U.S. cities. Last reviewed {REVIEWED_LONG}.</p></section>
 <main class="g-wrap"><article class="g-article"><p class="g-lead">{esc(lead)}</p><h2>Browse by service</h2><div class="rel-grid">{cards}</div>
-<h2>Popular cities</h2><div class="rel-grid">{city_cards}</div>
+{topic_html}<h2>Popular cities</h2><div class="rel-grid">{city_cards}</div>
 <p class="g-disclaimer">AllCityPros is an independent information resource and does not endorse or rate specific businesses.</p></article></main>""" + FOOT
 
 def quote_url(cat):

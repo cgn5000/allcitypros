@@ -1,0 +1,8 @@
+{
+  "_readme": "Hand-written topic guide pages in guides/ (not generated). generate_guides.py lists them under 'Topic guides' on /guides in this order. A guides/*.html page that is not a city x service page, a service hub or index and is missing here is still listed (title from its <title>) with a warning, so regenerating never drops one.",
+  "guides": [
+    {"slug": "hiring-a-contractor-checklist", "label": "Hiring a contractor checklist", "emoji": "✅"},
+    {"slug": "ftc-cooling-off-rule-door-to-door-sales", "label": "FTC cooling-off rule", "emoji": "📋"},
+    {"slug": "home-energy-tax-credits-after-2025", "label": "Home energy tax credits after 2025", "emoji": "💡"}
+  ]
+}
